@@ -4,20 +4,35 @@ import org.freekode.tp2intervals.domain.ExternalData
 import org.freekode.tp2intervals.domain.TrainingType
 import org.freekode.tp2intervals.domain.workout.structure.WorkoutStructure
 import java.io.Serializable
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 data class Workout(
+    val id: Long? = null,
     val details: WorkoutDetails,
-    val date: LocalDate?,
+    val date: LocalDateTime?,
     val structure: WorkoutStructure?,
 ) : Serializable {
+
+    constructor(details: WorkoutDetails,
+                date: LocalDateTime?,
+                structure: WorkoutStructure?,) : this(null, details, date, structure)
+
     companion object {
-        fun note(date: LocalDate, name: String, description: String?, externalData: ExternalData): Workout {
-            return Workout(WorkoutDetails(TrainingType.NOTE, name, description, null, null, externalData), date, null)
+        fun note(date: LocalDateTime, name: String, description: String?, externalData: ExternalData): Workout {
+            return Workout(WorkoutDetails(
+                type = TrainingType.NOTE,
+                name = name,
+                description = description,
+                duration = null,
+                tssPlanned = null,
+                ifPlanned = null,
+                externalData = externalData,
+                listOf()
+            ), date, null)
         }
     }
 
-    fun withDate(date: LocalDate): Workout {
+    fun withDate(date: LocalDateTime): Workout {
         return Workout(details, date, structure)
     }
 
@@ -33,6 +48,5 @@ data class Workout(
     override fun hashCode(): Int {
         return details.hashCode()
     }
-
 
 }

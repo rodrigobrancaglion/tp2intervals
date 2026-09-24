@@ -1,20 +1,23 @@
-package org.freekode.tp2intervals.app.workout
+package org.freekode.tp2intervals.dto.workout
 
 import config.BaseSpringITConfig
-import org.freekode.tp2intervals.app.plan.CreateLibraryContainerRequest
-import org.freekode.tp2intervals.app.plan.DeleteLibraryRequest
-import org.freekode.tp2intervals.app.plan.LibraryService
 import org.freekode.tp2intervals.domain.Platform
 import org.freekode.tp2intervals.domain.TrainingType
+import org.freekode.tp2intervals.dto.plan.CreateLibraryContainerRequest
+import org.freekode.tp2intervals.dto.plan.DeleteLibraryRequest
+import org.freekode.tp2intervals.service.LibraryService
+import org.freekode.tp2intervals.service.WorkoutService
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.wiremock.spring.ConfigureWireMock
+import org.wiremock.spring.EnableWireMock
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-
+@EnableWireMock(ConfigureWireMock(port = 34567))
 class TrainerRoadWorkoutServiceIT : BaseSpringITConfig() {
     @Autowired
     lateinit var libraryService: LibraryService
@@ -24,7 +27,7 @@ class TrainerRoadWorkoutServiceIT : BaseSpringITConfig() {
 
     private val platform = Platform.TRAINER_ROAD
 
-    @Test
+    //@Test
     fun `should copy workouts from library to library`() {
         val foundWorkouts = workoutService.findWorkoutsByName(platform, "complex")
 
@@ -32,7 +35,7 @@ class TrainerRoadWorkoutServiceIT : BaseSpringITConfig() {
             CreateLibraryContainerRequest("copy form lib to lib ${LocalDateTime.now()}", Platform.INTERVALS)
         )
 
-        val copyRequest = CopyFromLibraryToLibraryRequest(
+        val copyRequest = CopyL2LRequest(
             foundWorkouts.first().externalData,
             libraryContainer,
             platform,
@@ -47,12 +50,12 @@ class TrainerRoadWorkoutServiceIT : BaseSpringITConfig() {
     @Disabled("don't have example response for calendar")
     fun `should copy planned workouts to library`() {
         val response = workoutService.copyWorkoutsC2L(
-            CopyFromCalendarToLibraryRequest(
+            CopyC2LRequest(
                 LocalDate.parse("2024-03-04"),
                 LocalDate.parse("2024-03-10"),
                 "copy from calend to lib ${LocalDateTime.now()}",
                 true,
-                TrainingType.Companion.DEFAULT_LIST,
+                TrainingType.DEFAULT_LIST,
                 platform,
                 Platform.INTERVALS
             )

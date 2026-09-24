@@ -1,16 +1,17 @@
-package org.freekode.tp2intervals.infrastructure.platform.intervalsicu.workout
+package org.freekode.tp2intervals.integration.platform.intervalsicu.workout
 
 import config.TestUtils
-import config.mock.IntervalsApiClientMock
+import config.mock.IcuWorkoutApiClientMock
 import config.mock.ObjectMapperFactory
 import org.freekode.tp2intervals.domain.TrainingType
 import org.freekode.tp2intervals.domain.workout.Workout
 import org.freekode.tp2intervals.domain.workout.structure.SingleStep
 import org.freekode.tp2intervals.domain.workout.structure.StepLength
 import org.freekode.tp2intervals.domain.workout.structure.WorkoutStructure
-import org.freekode.tp2intervals.infrastructure.platform.intervalsicu.IntervalsApiClient
-import org.freekode.tp2intervals.infrastructure.platform.intervalsicu.configuration.IntervalsConfiguration
-import org.freekode.tp2intervals.infrastructure.platform.intervalsicu.configuration.IntervalsConfigurationRepository
+import org.freekode.tp2intervals.integration.platform.intervalsicu.athlete.IcuUserApiClient
+import org.freekode.tp2intervals.integration.platform.intervalsicu.configuration.IcuConfigurationRepository
+import org.freekode.tp2intervals.integration.platform.intervalsicu.configuration.dto.IcuConfigurationDTO
+import org.freekode.tp2intervals.integration.platform.trainingpeaks.workout.TPPowerCalculationService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -23,21 +24,30 @@ import java.time.LocalDate
 class IntervalsWorkoutRepositoryTest {
     private val objectMapper = ObjectMapperFactory.objectMapper()
 
-    private val intervalsApiClient: IntervalsApiClient = IntervalsApiClientMock(
+    private val tpPowerCalculationService = mock(TPPowerCalculationService::class.java)
+    private val icuEventConverter = IcuEventConverter(tpPowerCalculationService)
+    private val icuUserApiClient = mock(IcuUserApiClient::class.java)
+
+    private val icuWorkoutApiClient: IcuWorkoutApiClient = IcuWorkoutApiClientMock(
         objectMapper,
         ResourceUtils.getFile("classpath:intervals-events-response.json").inputStream()
     )
 
-    private val intervalsConfigurationRepository: IntervalsConfigurationRepository =
+    private val icuConfigurationRepository: IcuConfigurationRepository =
         getIntervalsConfigurationRepository()
 
-    private val intervalsWorkoutRepository =
-        IntervalsWorkoutRepository(intervalsApiClient, intervalsConfigurationRepository)
+    private val icuWorkoutRepository =
+        IcuWorkoutRepository(
+            icuWorkoutApiClient,
+            icuUserApiClient,
+            icuConfigurationRepository,
+            icuEventConverter,
+        )
 
     @Test
     fun `should parse hr workout`() {
         // when
-        val workouts = intervalsWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
+        val workouts = icuWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
 
         // then
         assertTrue(workouts.isNotEmpty())
@@ -70,7 +80,7 @@ class IntervalsWorkoutRepositoryTest {
     @Test
     fun `should parse power workout`() {
         // when
-        val workouts = intervalsWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
+        val workouts = icuWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
 
         // then
         assertTrue(workouts.isNotEmpty())
@@ -108,7 +118,7 @@ class IntervalsWorkoutRepositoryTest {
     @Test
     fun `should parse pace workout`() {
         // when
-        val workouts = intervalsWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
+        val workouts = icuWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
 
         // then
         assertTrue(workouts.isNotEmpty())
@@ -138,7 +148,7 @@ class IntervalsWorkoutRepositoryTest {
     @Test
     fun `should parse pace workout with distance based steps`() {
         // when
-        val workouts = intervalsWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
+        val workouts = icuWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
 
         // then
         assertTrue(workouts.isNotEmpty())
@@ -159,22 +169,23 @@ class IntervalsWorkoutRepositoryTest {
     @Test
     fun `should parse virtual ride workout`() {
         // when
-        val workouts = intervalsWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
+        val workouts = icuWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
 
         // then
         assertTrue(workouts.isNotEmpty())
 
 
         val workout = findWorkoutWithName("virtual ride test", workouts)
+        val structure = workout.structure!!
         assertEquals(TrainingType.VIRTUAL_BIKE, workout.details.type)
-        assertEquals(WorkoutStructure.TargetUnit.FTP_PERCENTAGE, workout.structure!!.target)
-        assertEquals(5, workout.structure!!.steps.size)
+        assertEquals(WorkoutStructure.TargetUnit.FTP_PERCENTAGE, structure.target)
+        assertEquals(5, structure.steps.size)
     }
 
     @Test
     fun `should parse other workout`() {
         // when
-        val workouts = intervalsWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
+        val workouts = icuWorkoutRepository.getWorkoutsFromCalendar(LocalDate.now(), LocalDate.now())
 
         // then
         assertTrue(workouts.isNotEmpty())
@@ -183,7 +194,7 @@ class IntervalsWorkoutRepositoryTest {
         val workout = findWorkoutWithName("other test", workouts)
         assertEquals(TrainingType.UNKNOWN, workout.details.type)
         assertEquals(Duration.ofMinutes(45), workout.details.duration)
-        assertEquals(32, workout.details.load)
+        assertEquals(32, workout.details.tssPlanned)
         assertEquals(null, workout.structure)
     }
 
@@ -191,9 +202,9 @@ class IntervalsWorkoutRepositoryTest {
         return workouts.find { it.details.name == name }!!
     }
 
-    private fun getIntervalsConfigurationRepository(): IntervalsConfigurationRepository {
-        val repo = mock(IntervalsConfigurationRepository::class.java)
-        `when`(repo.getConfiguration()).thenReturn(IntervalsConfiguration("apiKey", "athleteId", 0.1f, 0.2f, 0.3f))
+    private fun getIntervalsConfigurationRepository(): IcuConfigurationRepository {
+        val repo = mock(IcuConfigurationRepository::class.java)
+        `when`(repo.getConfiguration()).thenReturn(IcuConfigurationDTO("apiKey", "athleteId", 0.1f, 0.2f, 0.3f))
         return repo
     }
 }

@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    id("org.springframework.boot") version "3.2.0"
+    id("org.springframework.boot") version "3.5.4"
     id("io.spring.dependency-management") version "1.1.4"
     id("org.openapi.generator") version "7.2.0"
     kotlin("jvm") version "1.9.22"
@@ -10,6 +10,7 @@ plugins {
 
 group = "org.freekode"
 version = file("version").readText().trim()
+val mapstructVersion = "1.6.3"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
@@ -21,7 +22,7 @@ repositories {
 
 dependencyManagement {
     imports {
-        mavenBom("org.springframework.cloud:spring-cloud-dependencies:2023.0.0")
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:2025.0.0")
     }
 }
 
@@ -33,12 +34,22 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("io.jsonwebtoken:jjwt-api:0.12.5")
+    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.5")
+    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.5")
 
     implementation("org.hibernate.orm:hibernate-community-dialects:6.4.2.Final")
     implementation("org.xerial:sqlite-jdbc:3.45.0.0")
     implementation("org.liquibase:liquibase-core")
 
+    implementation("org.mapstruct:mapstruct:${mapstructVersion}")
+    annotationProcessor("org.mapstruct:mapstruct-processor:${mapstructVersion}")
+
     implementation(group = "org.ehcache", name = "ehcache", classifier = "jakarta")
+    implementation("org.jsoup:jsoup:1.18.3")
+    implementation("com.garmin:fit:21.194.0")
+    implementation("com.microsoft.playwright:playwright:1.42.0")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
@@ -46,7 +57,8 @@ dependencies {
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.junit.jupiter:junit-jupiter-engine")
-    testImplementation("org.wiremock:wiremock-standalone:3.5.2")
+//    testImplementation("org.wiremock:wiremock-standalone:3.5.2")
+    testImplementation("org.wiremock.integrations:wiremock-spring-boot:3.10.0")
 }
 
 springBoot {
@@ -62,6 +74,7 @@ tasks.withType<KotlinCompile> {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    systemProperty("spring.profiles.active", "test")
 }
 
 tasks.bootJar {

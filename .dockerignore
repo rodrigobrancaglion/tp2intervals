@@ -1,0 +1,9 @@
+.git
+.gradle
+.idea
+boot/build/
+boot/bin/
+electron/dist/
+electron/node_modules/
+ui/node_modules/
+ui/dist/

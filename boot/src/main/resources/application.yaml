@@ -5,8 +5,18 @@ app:
     api-url: https://intervals.icu
   trainer-road:
     api-url: https://www.trainerroad.com
+  mfp:
+    api-url: https://www.myfitnesspal.com
+  strava:
+    api-url: https://www.strava.com
+  rouvy:
+    account-url: https://account.rouvy.com
+    api-url: https://riders.rouvy.com
+  wahoo:
+    api-url: https://api.wahooligan.com
+
   attachments:
-    enabled: false
+    enabled: true
 
 spring:
   cloud:
@@ -25,13 +35,18 @@ spring:
   jpa:
     open-in-view: false
     database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: validate
   cache:
     jcache:
       config: classpath:ehcache.xml
 
 server:
+  port: 8080
   error:
     include-message: always
+  compression:
+    enabled: true
 
 management:
   info:
@@ -48,5 +63,7 @@ management:
       enabled: true
 
 logging:
+  level:
+    org.freekode.tp2intervals.integration.platform: DEBUG
   file:
     name: tp2intervals.log
