@@ -66,6 +66,14 @@
   margin-top: 16px;
 }
 
+.connection-test[disabled] {
+  opacity: 1;
+}
+
+.unsaved-notice {
+  color: var(--color-text-secondary);
+}
+
 // Platform logo details
 .platform-logo-mini {
   width: 24px;

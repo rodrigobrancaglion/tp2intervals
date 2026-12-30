@@ -3,6 +3,7 @@ package org.freekode.tp2intervals.integration.platform.trainerroad
 import org.freekode.tp2intervals.integration.platform.trainerroad.activity.dto.TrainerRoadActivityDTO
 import org.freekode.tp2intervals.integration.platform.trainerroad.workout.dto.TRFindWorkoutsResponseDTO
 import org.freekode.tp2intervals.integration.platform.trainerroad.workout.dto.TRTimelineDTO
+import org.freekode.tp2intervals.integration.platform.trainerroad.workout.dto.TRPlannedTimelineDTO
 import org.freekode.tp2intervals.integration.platform.trainerroad.workout.dto.TRWorkoutResponseDTO
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.core.io.Resource
@@ -16,6 +17,11 @@ import org.springframework.web.bind.annotation.*
     configuration = [TRApiClientConfig::class]
 )
 interface TRApiClient {
+    @GetMapping("/app/api/react-calendar/{memberId}/timeline")
+    fun getPlannedTimeline(
+        @PathVariable("memberId") memberId: Long,
+    ): TRPlannedTimelineDTO
+
     @GetMapping(
         value = ["/app/api/react-calendar/{memberId}/timeline"],
         headers = ["trainerroad-jsonformat=camel-case", "tr-cache-control=use-cache"]

@@ -135,7 +135,12 @@ class FeignLogger : Logger() {
      */
     private fun isIgnoredMethod(configKey: String): Boolean {
         val methodName = configKey.substringBefore("(").substringAfterLast("#")
-        return methodName.contains("Token", ignoreCase = true)
+        val clientMethod = configKey.substringBefore("(").substringAfterLast(".")
+        return methodName.contains("Token", ignoreCase = true) || clientMethod in setOf(
+            "TrainingPeaksConnectionTestApiClient#getUser",
+            "TrainerRoadValidationApiClient#getMember",
+            "IcuAthleteApiClient#getAthlete",
+        )
     }
 
     /**

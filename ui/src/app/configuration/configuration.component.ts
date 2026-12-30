@@ -1,11 +1,11 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ConfigData} from 'integration/config-data';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatInputModule} from "@angular/material/input";
 import {MatButtonModule} from "@angular/material/button";
-import {finalize} from "rxjs";
+import {debounceTime, finalize, merge, Subject, takeUntil, tap} from "rxjs";
 import {MatProgressBarModule} from "@angular/material/progress-bar";
 import {NgClass, NgIf} from "@angular/common";
 import {MatSnackBarModule} from "@angular/material/snack-bar";
@@ -43,7 +43,7 @@ import {MatDividerModule} from "@angular/material/divider";
   templateUrl: './configuration.component.html',
   styleUrl: './configuration.component.scss'
 })
-export class ConfigurationComponent implements OnInit {
+export class ConfigurationComponent implements OnInit, OnDestroy {
 //  public config = environment;
 
   formGroup: FormGroup = this.formBuilder.group({
@@ -72,6 +72,16 @@ export class ConfigurationComponent implements OnInit {
   });
 
   inProgress = false;
+  intervalsTestInProgress = false;
+  intervalsTestResult: string | null = null;
+  private intervalsTestRequestId = 0;
+  trainerRoadTestInProgress = false;
+  trainerRoadTestResult: string | null = null;
+  private trainerRoadTestRequestId = 0;
+  trainingPeaksTestInProgress = false;
+  trainingPeaksTestResult: string | null = null;
+  private trainingPeaksTestRequestId = 0;
+  private readonly destroyed = new Subject<void>();
   manualWahooCode = '';
 
   constructor(
@@ -85,7 +95,7 @@ export class ConfigurationComponent implements OnInit {
 
   ngOnInit(): void {
     this.inProgress = true
-    this.configClient.getConfig().subscribe(config => {
+    this.configClient.getConfig().pipe(takeUntil(this.destroyed)).subscribe(config => {
       this.formGroup.patchValue(config.config);
 
       /*
@@ -148,6 +158,57 @@ export class ConfigurationComponent implements OnInit {
       this.inProgress = false
       this.listenTrainingPeaksCookie()
       this.listenTrainerRoadCookie()
+      merge(
+        this.formGroup.controls['intervals.api-key'].valueChanges,
+        this.formGroup.controls['intervals.athlete-id'].valueChanges
+      ).pipe(
+        tap(() => {
+          this.intervalsTestRequestId++;
+          this.intervalsTestInProgress = false;
+          this.intervalsTestResult = null;
+        }),
+        debounceTime(800), takeUntil(this.destroyed)
+      ).subscribe(() => {
+        if (!this.intervalsTestInProgress && !this.intervalsTestResult &&
+            this.formGroup.controls['intervals.api-key'].valid && this.formGroup.controls['intervals.athlete-id'].valid) {
+          this.testIntervalsConnection();
+        }
+      });
+      this.formGroup.controls['trainer-road.auth-cookie'].valueChanges.subscribe(() => {
+        this.trainerRoadTestRequestId++;
+        this.trainerRoadTestInProgress = false;
+        this.trainerRoadTestResult = null;
+      });
+      this.formGroup.controls['training-peaks.auth-cookie'].valueChanges.subscribe(() => {
+        this.trainingPeaksTestRequestId++;
+        this.trainingPeaksTestInProgress = false;
+        this.trainingPeaksTestResult = null;
+      });
+      this.formGroup.controls['trainer-road.auth-cookie'].valueChanges.pipe(
+        debounceTime(800), takeUntil(this.destroyed)
+      ).subscribe(() => {
+        if (!this.trainerRoadTestInProgress && !this.trainerRoadTestResult &&
+            this.formGroup.controls['trainer-road.auth-cookie'].value && this.formGroup.controls['trainer-road.auth-cookie'].valid) {
+          this.testTrainerRoadConnection();
+        }
+      });
+      this.formGroup.controls['training-peaks.auth-cookie'].valueChanges.pipe(
+        debounceTime(800), takeUntil(this.destroyed)
+      ).subscribe(() => {
+        if (!this.trainingPeaksTestInProgress && !this.trainingPeaksTestResult &&
+            this.formGroup.controls['training-peaks.auth-cookie'].value && this.formGroup.controls['training-peaks.auth-cookie'].valid) {
+          this.testTrainingPeaksConnection();
+        }
+      });
+      if (this.formGroup.controls['trainer-road.auth-cookie'].value && this.formGroup.controls['trainer-road.auth-cookie'].valid) {
+        this.testTrainerRoadConnection();
+      }
+      if (this.formGroup.controls['training-peaks.auth-cookie'].value && this.formGroup.controls['training-peaks.auth-cookie'].valid) {
+        this.testTrainingPeaksConnection();
+      }
+      if (this.formGroup.controls['intervals.api-key'].valid && this.formGroup.controls['intervals.athlete-id'].valid) {
+        this.testIntervalsConnection();
+      }
 
       this.route.queryParams.subscribe(params => {
         const code = params['code'];
@@ -156,6 +217,11 @@ export class ConfigurationComponent implements OnInit {
         }
       });
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
   }
 
   handleWahooCode(code: string, customRedirectUri?: string) {
@@ -297,8 +363,81 @@ export class ConfigurationComponent implements OnInit {
     });
   }
 
+  testIntervalsConnection(): void {
+    const apiKey = this.formGroup.controls['intervals.api-key'].value;
+    const athleteId = this.formGroup.controls['intervals.athlete-id'].value;
+    if (typeof apiKey !== 'string' || !apiKey.trim() || typeof athleteId !== 'string' || !athleteId.trim()) {
+      this.intervalsTestResult = 'Enter an API key and athlete ID.';
+      return;
+    }
+    const requestId = ++this.intervalsTestRequestId;
+    this.intervalsTestInProgress = true;
+    this.intervalsTestResult = null;
+    this.configClient.testIntervalsConnection(apiKey, athleteId).pipe(takeUntil(this.destroyed)).subscribe({
+      next: response => {
+        if (requestId !== this.intervalsTestRequestId) return;
+        this.intervalsTestInProgress = false;
+        this.intervalsTestResult = `Profile name: ${response.username}`;
+      },
+      error: () => {
+        if (requestId !== this.intervalsTestRequestId) return;
+        this.intervalsTestInProgress = false;
+        this.intervalsTestResult = 'Connection failed. Check the API key and athlete ID and try again.';
+      }
+    });
+  }
+
+  testTrainerRoadConnection(): void {
+    const control = this.formGroup.controls['trainer-road.auth-cookie'];
+    const cookie = typeof control.value === 'string' ? control.value.trim() : '';
+    if (!cookie || control.invalid) {
+      this.trainerRoadTestResult = 'Enter a valid SharedTrainerRoadAuth cookie.';
+      return;
+    }
+    const requestId = ++this.trainerRoadTestRequestId;
+    this.trainerRoadTestInProgress = true;
+    this.trainerRoadTestResult = null;
+    this.configClient.testTrainerRoadConnection(cookie).pipe(takeUntil(this.destroyed)).subscribe({
+      next: response => {
+        if (requestId !== this.trainerRoadTestRequestId) return;
+        this.trainerRoadTestInProgress = false;
+        this.trainerRoadTestResult = `Username: ${response.username}`;
+      },
+      error: () => {
+        if (requestId !== this.trainerRoadTestRequestId) return;
+        this.trainerRoadTestInProgress = false;
+        this.trainerRoadTestResult = 'Connection failed. Check the cookie and try again.';
+      }
+    });
+  }
+
+  testTrainingPeaksConnection(): void {
+    const control = this.formGroup.controls['training-peaks.auth-cookie'];
+    const cookie = typeof control.value === 'string' ? control.value.trim() : '';
+    if (!cookie || control.invalid) {
+      this.trainingPeaksTestResult = 'Enter a valid Production_tpAuth cookie.';
+      return;
+    }
+    const requestId = ++this.trainingPeaksTestRequestId;
+    this.trainingPeaksTestInProgress = true;
+    this.trainingPeaksTestResult = null;
+    this.configClient.testTrainingPeaksConnection(cookie).pipe(takeUntil(this.destroyed)).subscribe({
+      next: response => {
+        if (requestId !== this.trainingPeaksTestRequestId) return;
+        this.trainingPeaksTestInProgress = false;
+        this.trainingPeaksTestResult = `Username: ${response.username}`;
+      },
+      error: () => {
+        if (requestId !== this.trainingPeaksTestRequestId) return;
+        this.trainingPeaksTestInProgress = false;
+        this.trainingPeaksTestResult = 'Connection failed. Check the cookie and try again.';
+      }
+    });
+  }
+
   listenTrainerRoadCookie() {
     this.formGroup.controls['trainer-road.auth-cookie'].valueChanges.subscribe(value => {
+      if (typeof value !== 'string') return;
       let split = value.split('SharedTrainerRoadAuth=');
       if (split.length != 2) {
         return
@@ -314,6 +453,7 @@ export class ConfigurationComponent implements OnInit {
 
   listenTrainingPeaksCookie() {
     this.formGroup.controls['training-peaks.auth-cookie'].valueChanges.subscribe(value => {
+      if (typeof value !== 'string') return;
       let split = value.split('Production_tpAuth=');
       if (split.length != 2) {
         return

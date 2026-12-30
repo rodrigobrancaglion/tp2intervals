@@ -76,6 +76,7 @@ Check all your values and save configuration again.
 
 ### Intervals.icu
 Copy API key and Athlete Id from [Settings page](https://intervals.icu/settings) in Developer Settings section on Intervals.icu web page.
+The athlete name is checked automatically when both values are entered; use **Test connection** to retry. The check does not save the values. Save the configuration to use them for syncing.
 
 ### TrainingPeaks
 To use TrainingPeaks copy all cookies from request `https://tpapi.trainingpeaks.com/users/v3/token` and put it on Configuration page.
@@ -87,10 +88,11 @@ Another guide is [available here](https://forum.intervals.icu/t/implemented-push
 <img src="https://github.com/freekode/tp2intervals/blob/main/docs/tp_guide.png?raw=true">
 
 ### TrainerRoad
-Configuration is very similar to TrainingPeaks. Copy all cookies from request `https://tpapi.trainingpeaks.com/users/v3/token` and put it on Configuration page.
+In your browser's developer tools, copy the TrainerRoad cookies from a request to `https://www.trainerroad.com/app/api/member-info` and paste them on the Configuration page.
 The app automatically will remove redundant parts and only require cookie will remain. Follow guide below how to do that.
 
 Cookie `SharedTrainerRoadAuth` (key and value, smth like `SharedTrainerRoadAuth=very_long_string`) is required for the app.
+TrainerRoad and TrainingPeaks usernames are checked automatically when you enter a cookie; use **Test connection** to retry. The check does not save the cookie. Save the configuration to use the account for syncing.
 
 <img src="https://github.com/freekode/tp2intervals/blob/main/docs/tr_guide.png?raw=true">
 

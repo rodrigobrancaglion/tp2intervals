@@ -1,10 +1,12 @@
 package org.freekode.tp2intervals.integration.platform.trainerroad
 
 import org.freekode.tp2intervals.config.log.AppLogger
+import org.freekode.tp2intervals.domain.Platform
 import org.freekode.tp2intervals.domain.activity.Activity
 import org.freekode.tp2intervals.domain.workout.Workout
 import org.freekode.tp2intervals.domain.workout.WorkoutDetails
 import org.freekode.tp2intervals.domain.workout.structure.SingleStep
+import org.freekode.tp2intervals.integration.PlatformException
 import org.freekode.tp2intervals.integration.platform.trainerroad.activity.TrainerRoadActivityMapper
 import org.freekode.tp2intervals.integration.platform.trainerroad.activity.dto.TrainerRoadActivityDTO
 import org.freekode.tp2intervals.integration.platform.trainerroad.configuration.TrainerRoadConfigurationRepository
@@ -30,7 +32,13 @@ class TRApiClientService(
     }
 
     fun getWorkoutsFromCalendar(startDate: LocalDate, endDate: LocalDate, memberId: Long): List<Workout> {
-        return trApiClient.getTimeline(memberId, startDate.toString(), endDate.toString())
+        val timeline = trApiClient.getPlannedTimeline(memberId)
+        if (timeline.start == null || timeline.end == null ||
+            timeline.start > startDate.atStartOfDay() || timeline.end < endDate.plusDays(1).atStartOfDay()
+        ) {
+            throw PlatformException(Platform.TRAINER_ROAD, "TrainerRoad calendar does not cover the requested date range")
+        }
+        return timeline
             .plannedActivities
             .filter { it.date.toLocalDate() in startDate..endDate }
             .filter { it.workoutId != null }
@@ -40,7 +48,7 @@ class TRApiClientService(
             }
     }
 
-    @Cacheable
+    @Cacheable(keyGenerator = "trainerRoadCacheKeyGenerator")
     fun getWorkout(trWorkoutId: String): Workout {
         val removeHtmlTags = trainerRoadConfigurationRepository.getConfiguration().removeHtmlTags
         val trWorkoutMapper = TRWorkoutMapper()
