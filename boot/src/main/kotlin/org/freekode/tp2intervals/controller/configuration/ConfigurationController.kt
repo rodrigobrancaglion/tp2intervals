@@ -6,6 +6,7 @@ import org.freekode.tp2intervals.domain.workout.structure.StepModifier
 import org.freekode.tp2intervals.dto.ErrorResponse
 import org.freekode.tp2intervals.dto.confguration.ConfigurationResponse
 import org.freekode.tp2intervals.dto.confguration.UpdateConfigurationRequest
+import org.freekode.tp2intervals.integration.platform.trainerroad.configuration.TrainerRoadConfigurationRepository
 import org.freekode.tp2intervals.service.ConfigurationService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*
 @RestController
 class ConfigurationController(
     private val configurationService: ConfigurationService,
+    private val trainerRoadConfigurationRepository: TrainerRoadConfigurationRepository,
 ) {
      private val logger = AppLogger.get(this.javaClass)
 
@@ -42,6 +44,10 @@ class ConfigurationController(
     fun getAllPlatformInfo() =
         configurationService.platformInfo()
 
+    @PostMapping("/api/configuration/trainer-road/test")
+    fun testTrainerRoad(@RequestBody request: TrainerRoadConnectionTestRequest) =
+        trainerRoadConfigurationRepository.testConnection(request.authCookie)
+
     @GetMapping("/api/configuration/{platform}")
     fun getConfigurations(@PathVariable platform: Platform) =
         configurationService.platformInfo(platform)
@@ -55,5 +61,8 @@ class ConfigurationController(
         } catch (e: Exception) {
             ResponseEntity.badRequest().body(ErrorResponse(e.message))
         }
+
     }
 }
+
+data class TrainerRoadConnectionTestRequest(val authCookie: String)

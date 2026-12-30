@@ -24,6 +24,10 @@ export class ConfigurationClient {
       .put(`/api/configuration`, configData)
   }
 
+  testTrainerRoadConnection(authCookie: string): Observable<{username: string}> {
+    return this.httpClient.post<{username: string}>('/api/configuration/trainer-road/test', {authCookie});
+  }
+
   getAllPlatformInfo(): Observable<any> {
     return this.httpClient.get(`/api/configuration/platform`).pipe(
       map(response => {

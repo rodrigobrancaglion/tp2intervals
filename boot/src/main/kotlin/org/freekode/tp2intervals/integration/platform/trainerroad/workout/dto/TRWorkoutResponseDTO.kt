@@ -2,7 +2,6 @@ package org.freekode.tp2intervals.integration.platform.trainerroad.workout.dto
 
 import com.fasterxml.jackson.annotation.JsonAlias
 import com.fasterxml.jackson.annotation.JsonProperty
-import kotlin.math.roundToInt
 
 class TRWorkoutResponseDTO(
     @JsonProperty("Workout")
@@ -16,6 +15,14 @@ class TRWorkoutResponseDTO(
         @JsonProperty("IntervalData")
         @JsonAlias("intervalData")
         val intervalData: List<IntervalsDataDTO> = emptyList(),
+        @JsonProperty("WorkoutData")
+        @JsonAlias("workoutData")
+        val workoutData: List<WorkoutDataDTO> = emptyList(),
+    )
+
+    class WorkoutDataDTO(
+        @JsonProperty("Tick") @JsonAlias("tick") val tick: Double?,
+        @JsonProperty("FtpPercent") @JsonAlias("ftpPercent") val ftpPercent: Double?,
     )
 
     class IntervalsDataDTO(
@@ -36,13 +43,13 @@ class TRWorkoutResponseDTO(
         val testInterval: Boolean,
         @JsonProperty("StartTargetPowerPercent")
         @JsonAlias("startTargetPowerPercent")
-        val startTargetPowerPercent: Double = 0.0,
+        val startTargetPowerPercent: Double? = null,
+        @JsonProperty("EndTargetPowerPercent")
+        @JsonAlias("endTargetPowerPercent")
+        val endTargetPowerPercent: Double? = null,
         @JsonProperty("StartTarget")
         @JsonAlias("startTarget")
         val startTarget: List<Double>? = null,
     ) {
-        fun targetStart(): Int = (startTarget?.firstOrNull() ?: startTargetPowerPercent).roundToInt()
-
-        fun targetEnd(): Int = (startTarget?.getOrNull(1) ?: targetStart().toDouble()).roundToInt()
     }
 }

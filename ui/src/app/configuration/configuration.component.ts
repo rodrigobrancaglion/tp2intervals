@@ -72,6 +72,9 @@ export class ConfigurationComponent implements OnInit {
   });
 
   inProgress = false;
+  trainerRoadTestInProgress = false;
+  trainerRoadTestResult: string | null = null;
+  private trainerRoadTestRequestId = 0;
   manualWahooCode = '';
 
   constructor(
@@ -148,6 +151,11 @@ export class ConfigurationComponent implements OnInit {
       this.inProgress = false
       this.listenTrainingPeaksCookie()
       this.listenTrainerRoadCookie()
+      this.formGroup.controls['trainer-road.auth-cookie'].valueChanges.subscribe(() => {
+        this.trainerRoadTestRequestId++;
+        this.trainerRoadTestInProgress = false;
+        this.trainerRoadTestResult = null;
+      });
 
       this.route.queryParams.subscribe(params => {
         const code = params['code'];
@@ -293,6 +301,30 @@ export class ConfigurationComponent implements OnInit {
       error: (err) => {
         const errorMsg = err.error?.message || err.message || 'Failed to save configuration';
         this.notificationService.error(errorMsg);
+      }
+    });
+  }
+
+  testTrainerRoadConnection(): void {
+    const control = this.formGroup.controls['trainer-road.auth-cookie'];
+    const cookie = typeof control.value === 'string' ? control.value.trim() : '';
+    if (!cookie || control.invalid) {
+      this.trainerRoadTestResult = 'Enter a valid SharedTrainerRoadAuth cookie.';
+      return;
+    }
+    const requestId = ++this.trainerRoadTestRequestId;
+    this.trainerRoadTestInProgress = true;
+    this.trainerRoadTestResult = null;
+    this.configClient.testTrainerRoadConnection(cookie).subscribe({
+      next: response => {
+        if (requestId !== this.trainerRoadTestRequestId) return;
+        this.trainerRoadTestInProgress = false;
+        this.trainerRoadTestResult = `Connected as ${response.username}. Save configuration to use this account.`;
+      },
+      error: () => {
+        if (requestId !== this.trainerRoadTestRequestId) return;
+        this.trainerRoadTestInProgress = false;
+        this.trainerRoadTestResult = 'Connection failed. Check the cookie and try again.';
       }
     });
   }

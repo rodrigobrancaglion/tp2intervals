@@ -87,10 +87,11 @@ Another guide is [available here](https://forum.intervals.icu/t/implemented-push
 <img src="https://github.com/freekode/tp2intervals/blob/main/docs/tp_guide.png?raw=true">
 
 ### TrainerRoad
-Configuration is very similar to TrainingPeaks. Copy all cookies from request `https://tpapi.trainingpeaks.com/users/v3/token` and put it on Configuration page.
+In your browser's developer tools, copy the TrainerRoad cookies from a request to `https://www.trainerroad.com/app/api/member-info` and paste them on the Configuration page.
 The app automatically will remove redundant parts and only require cookie will remain. Follow guide below how to do that.
 
 Cookie `SharedTrainerRoadAuth` (key and value, smth like `SharedTrainerRoadAuth=very_long_string`) is required for the app.
+Use **Test connection** to check the entered cookie and see the account username without saving it. Save the configuration to use the account for syncing.
 
 <img src="https://github.com/freekode/tp2intervals/blob/main/docs/tr_guide.png?raw=true">
 

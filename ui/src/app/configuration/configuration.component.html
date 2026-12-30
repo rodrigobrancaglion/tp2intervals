@@ -107,6 +107,12 @@
       }
     </mat-form-field>
 
+    <button mat-stroked-button type="button" (click)="testTrainerRoadConnection()"
+            [disabled]="trainerRoadTestInProgress || !formGroup.controls['trainer-road.auth-cookie'].value || formGroup.controls['trainer-road.auth-cookie'].invalid">
+      {{ trainerRoadTestInProgress ? 'Testing...' : 'Test connection' }}
+    </button>
+    <p *ngIf="trainerRoadTestResult" role="status">{{ trainerRoadTestResult }}</p>
+
     <div class="checkbox-row">
       <mat-checkbox class="form-checkbox" formControlName="trainer-road.remove-html-tags">
         Remove HTML tags from descriptions
