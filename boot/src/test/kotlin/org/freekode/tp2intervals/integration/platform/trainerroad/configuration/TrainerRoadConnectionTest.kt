@@ -1,6 +1,7 @@
 package org.freekode.tp2intervals.integration.platform.trainerroad.configuration
 
 import org.freekode.tp2intervals.integration.PlatformException
+import org.freekode.tp2intervals.config.UserKeyGenerator
 import org.freekode.tp2intervals.integration.platform.trainerroad.member.dto.TrainerRoadMemberDTO
 import org.freekode.tp2intervals.integration.provider.configuration.IConfigurationRepository
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -15,6 +16,7 @@ class TrainerRoadConnectionTest {
     private val api = mock(TrainerRoadValidationApiClient::class.java)
     private val repository = TrainerRoadConfigurationRepository(
         mock(IConfigurationRepository::class.java), api, mock(CacheManager::class.java),
+        TrainerRoadCacheKeyGenerator(UserKeyGenerator()),
     )
 
     @Test

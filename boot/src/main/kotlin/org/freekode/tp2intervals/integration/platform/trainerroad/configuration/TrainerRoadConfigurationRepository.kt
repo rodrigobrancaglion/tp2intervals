@@ -21,6 +21,7 @@ class TrainerRoadConfigurationRepository(
     private val iConfigurationRepository: IConfigurationRepository,
     private val trainerRoadValidationApiClient: TrainerRoadValidationApiClient,
     private val cacheManager: CacheManager,
+    private val trainerRoadCacheKeyGenerator: TrainerRoadCacheKeyGenerator,
 ) : IPlatformConfigurationRepository, PlatformInfoRepository {
     private val logger = LoggerFactory.getLogger(javaClass)
     override fun platform() = Platform.TRAINER_ROAD
@@ -37,8 +38,9 @@ class TrainerRoadConfigurationRepository(
         val newConfig = currentConfig.configMap + updatedConfig
         validateConfiguration(newConfig, true)
         iConfigurationRepository.updateConfig(UpdateConfigurationRequest(newConfig))
-        listOf("trUsernameCache", "trMemberIdCache", "trCookieCache", "trWorkoutCache")
-            .forEach { cacheManager.getCache(it)?.clear() }
+        if (newConfig != currentConfig.configMap) {
+            trainerRoadCacheKeyGenerator.invalidateCurrentUser()
+        }
     }
 
     fun testConnection(authCookie: String): TrainerRoadConnectionTestResponse {

@@ -126,6 +126,60 @@ describe('Platform connection tests', () => {
         fixture.destroy();
       }
     });
+
+    it('disables all connection tests until the saved configuration loads', async () => {
+      const config = new Subject<ConfigData>();
+      const client = jasmine.createSpyObj<ConfigurationClient>('ConfigurationClient',
+        ['getConfig', 'testTrainerRoadConnection', 'testTrainingPeaksConnection', 'testIntervalsConnection']);
+      client.getConfig.and.returnValue(config);
+      client.testTrainerRoadConnection.and.returnValue(of({username: 'saved-trainer'}));
+      client.testTrainingPeaksConnection.and.returnValue(of({username: 'saved-peaks'}));
+      client.testIntervalsConnection.and.returnValue(of({username: 'saved-athlete'}));
+      await TestBed.configureTestingModule({
+        imports: [ConfigurationComponent, NoopAnimationsModule],
+        providers: [
+          {provide: ConfigurationClient, useValue: client},
+          {provide: ActivatedRoute, useValue: {queryParams: of({})}},
+          {provide: Router, useValue: {}},
+          {provide: NotificationService, useValue: {}},
+        ],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(ConfigurationComponent);
+      try {
+        fixture.detectChanges();
+        fixture.componentInstance.formGroup.patchValue({
+          'intervals.api-key': 'pending-key',
+          'intervals.athlete-id': 'i123',
+          'training-peaks.auth-cookie': 'Production_tpAuth=pending',
+          'trainer-road.auth-cookie': 'SharedTrainerRoadAuth=pending',
+        });
+        fixture.detectChanges();
+        const buttons = Array.from(fixture.nativeElement.querySelectorAll('button.connection-test')) as HTMLButtonElement[];
+        expect(buttons.length).toBe(3);
+        buttons.forEach(button => {
+          expect(button.disabled).toBeTrue();
+          button.click();
+        });
+        expect(client.testTrainerRoadConnection).not.toHaveBeenCalled();
+        expect(client.testTrainingPeaksConnection).not.toHaveBeenCalled();
+        expect(client.testIntervalsConnection).not.toHaveBeenCalled();
+
+        config.next(new ConfigData({
+          'intervals.api-key': 'saved-key',
+          'intervals.athlete-id': 'i456',
+          'training-peaks.auth-cookie': 'Production_tpAuth=saved',
+          'trainer-road.auth-cookie': 'SharedTrainerRoadAuth=saved',
+        }));
+        fixture.detectChanges();
+        expect(client.testTrainerRoadConnection).toHaveBeenCalledOnceWith('SharedTrainerRoadAuth=saved');
+        expect(client.testTrainingPeaksConnection).toHaveBeenCalledOnceWith('Production_tpAuth=saved');
+        expect(client.testIntervalsConnection).toHaveBeenCalledOnceWith('saved-key', 'i456');
+        expect(fixture.componentInstance.trainerRoadTestResult).toBe('Username: saved-trainer');
+        buttons.forEach(button => expect(button.disabled).toBeFalse());
+      } finally {
+        fixture.destroy();
+      }
+    });
   });
 
   afterEach(() => component.ngOnDestroy());

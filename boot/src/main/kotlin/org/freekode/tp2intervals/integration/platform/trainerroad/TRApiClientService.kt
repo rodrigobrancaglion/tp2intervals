@@ -48,7 +48,7 @@ class TRApiClientService(
             }
     }
 
-    @Cacheable(keyGenerator = "userKeyGenerator")
+    @Cacheable(keyGenerator = "trainerRoadCacheKeyGenerator")
     fun getWorkout(trWorkoutId: String): Workout {
         val removeHtmlTags = trainerRoadConfigurationRepository.getConfiguration().removeHtmlTags
         val trWorkoutMapper = TRWorkoutMapper()

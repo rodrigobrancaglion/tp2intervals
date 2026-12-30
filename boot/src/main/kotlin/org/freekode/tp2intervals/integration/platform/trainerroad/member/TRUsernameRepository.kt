@@ -9,12 +9,12 @@ import org.springframework.stereotype.Repository
 class TRUsernameRepository(
     private val trainerRoadMemberApiClient: TrainerRoadMemberApiClient,
 ) {
-    @Cacheable(keyGenerator = "userKeyGenerator")
+    @Cacheable(keyGenerator = "trainerRoadCacheKeyGenerator")
     fun getUsername(): String {
         return trainerRoadMemberApiClient.getMember().Username!!
     }
 
-    @Cacheable(cacheNames = ["trMemberIdCache"], keyGenerator = "userKeyGenerator")
+    @Cacheable(cacheNames = ["trMemberIdCache"], keyGenerator = "trainerRoadCacheKeyGenerator")
     fun getMemberId(): Long {
         return trainerRoadMemberApiClient.getMember().MemberId
     }

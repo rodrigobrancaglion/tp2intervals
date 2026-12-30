@@ -13,7 +13,7 @@ class TRCookieRepository(
     private val trCookieApiClient: TRCookieApiClient,
     private val trainerRoadConfigurationRepository: TrainerRoadConfigurationRepository
 ) {
-    @Cacheable(keyGenerator = "userKeyGenerator")
+    @Cacheable(keyGenerator = "trainerRoadCacheKeyGenerator")
     fun getCookies(): String {
         val cookie = trainerRoadConfigurationRepository.getConfiguration().authCookie
             ?: throw PlatformException(Platform.TRAINER_ROAD, "Access to the platform is not configured")
