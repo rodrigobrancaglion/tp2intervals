@@ -28,6 +28,14 @@ export class ConfigurationClient {
     return this.httpClient.post<{username: string}>('/api/configuration/trainer-road/test', {authCookie});
   }
 
+  testTrainingPeaksConnection(authCookie: string): Observable<{username: string}> {
+    return this.httpClient.post<{username: string}>('/api/configuration/training-peaks/test', {authCookie});
+  }
+
+  testIntervalsConnection(apiKey: string, athleteId: string): Observable<{username: string}> {
+    return this.httpClient.post<{username: string}>('/api/configuration/intervals/test', {apiKey, athleteId});
+  }
+
   getAllPlatformInfo(): Observable<any> {
     return this.httpClient.get(`/api/configuration/platform`).pipe(
       map(response => {

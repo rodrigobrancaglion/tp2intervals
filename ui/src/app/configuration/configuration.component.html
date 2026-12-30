@@ -37,6 +37,14 @@
       </mat-form-field>
     </div>
 
+    <button mat-stroked-button color="primary" class="connection-test" type="button" (click)="testIntervalsConnection()"
+            [disabled]="intervalsTestInProgress || formGroup.controls['intervals.api-key'].invalid || formGroup.controls['intervals.athlete-id'].invalid">
+      {{ intervalsTestInProgress ? 'Testing...' : 'Test connection' }}
+    </button>
+    <p *ngIf="intervalsTestResult" role="status">{{ intervalsTestResult }}</p>
+    <p *ngIf="formGroup.controls['intervals.api-key'].dirty || formGroup.controls['intervals.athlete-id'].dirty"
+       class="unsaved-notice" role="status">Not saved. Select Save Configuration to use these changes.</p>
+
     <!-- Advanced section nested elegantly -->
     <div class="advanced-section-wrapper">
       <h4 class="advanced-title"><i class="bi bi-gear-fill"></i> Advanced sync buffers</h4>
@@ -84,6 +92,14 @@
         <mat-error>Must be in format: Production_tpAuth=[a-zA-Z0-9-_]*</mat-error>
       }
     </mat-form-field>
+    <button mat-stroked-button color="primary" class="connection-test" type="button" (click)="testTrainingPeaksConnection()"
+            [disabled]="trainingPeaksTestInProgress || !formGroup.controls['training-peaks.auth-cookie'].value || formGroup.controls['training-peaks.auth-cookie'].invalid">
+      {{ trainingPeaksTestInProgress ? 'Testing...' : 'Test connection' }}
+    </button>
+    <p *ngIf="trainingPeaksTestResult" role="status">{{ trainingPeaksTestResult }}</p>
+    <p *ngIf="formGroup.controls['training-peaks.auth-cookie'].dirty" class="unsaved-notice" role="status">
+      Not saved. Select Save Configuration to use these changes.
+    </p>
   </div>
 
   <!-- TrainerRoad Platform Card -->
@@ -107,11 +123,14 @@
       }
     </mat-form-field>
 
-    <button mat-stroked-button type="button" (click)="testTrainerRoadConnection()"
+    <button mat-stroked-button color="primary" class="connection-test" type="button" (click)="testTrainerRoadConnection()"
             [disabled]="trainerRoadTestInProgress || !formGroup.controls['trainer-road.auth-cookie'].value || formGroup.controls['trainer-road.auth-cookie'].invalid">
       {{ trainerRoadTestInProgress ? 'Testing...' : 'Test connection' }}
     </button>
     <p *ngIf="trainerRoadTestResult" role="status">{{ trainerRoadTestResult }}</p>
+    <p *ngIf="formGroup.controls['trainer-road.auth-cookie'].dirty" class="unsaved-notice" role="status">
+      Not saved. Select Save Configuration to use these changes.
+    </p>
 
     <div class="checkbox-row">
       <mat-checkbox class="form-checkbox" formControlName="trainer-road.remove-html-tags">

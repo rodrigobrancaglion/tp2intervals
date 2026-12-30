@@ -6,7 +6,9 @@ import org.freekode.tp2intervals.domain.workout.structure.StepModifier
 import org.freekode.tp2intervals.dto.ErrorResponse
 import org.freekode.tp2intervals.dto.confguration.ConfigurationResponse
 import org.freekode.tp2intervals.dto.confguration.UpdateConfigurationRequest
+import org.freekode.tp2intervals.integration.platform.intervalsicu.configuration.IcuConfigurationRepository
 import org.freekode.tp2intervals.integration.platform.trainerroad.configuration.TrainerRoadConfigurationRepository
+import org.freekode.tp2intervals.integration.platform.trainingpeaks.configuration.TrainingPeaksConnectionTest
 import org.freekode.tp2intervals.service.ConfigurationService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.*
 class ConfigurationController(
     private val configurationService: ConfigurationService,
     private val trainerRoadConfigurationRepository: TrainerRoadConfigurationRepository,
+    private val trainingPeaksConnectionTest: TrainingPeaksConnectionTest,
+    private val icuConfigurationRepository: IcuConfigurationRepository,
 ) {
      private val logger = AppLogger.get(this.javaClass)
 
@@ -45,8 +49,16 @@ class ConfigurationController(
         configurationService.platformInfo()
 
     @PostMapping("/api/configuration/trainer-road/test")
-    fun testTrainerRoad(@RequestBody request: TrainerRoadConnectionTestRequest) =
+    fun testTrainerRoad(@RequestBody request: ConnectionTestRequest) =
         trainerRoadConfigurationRepository.testConnection(request.authCookie)
+
+    @PostMapping("/api/configuration/training-peaks/test")
+    fun testTrainingPeaks(@RequestBody request: ConnectionTestRequest) =
+        trainingPeaksConnectionTest.testConnection(request.authCookie)
+
+    @PostMapping("/api/configuration/intervals/test")
+    fun testIntervals(@RequestBody request: IntervalsConnectionTestRequest) =
+        icuConfigurationRepository.testConnection(request.apiKey, request.athleteId)
 
     @GetMapping("/api/configuration/{platform}")
     fun getConfigurations(@PathVariable platform: Platform) =
@@ -65,4 +77,5 @@ class ConfigurationController(
     }
 }
 
-data class TrainerRoadConnectionTestRequest(val authCookie: String)
+data class ConnectionTestRequest(val authCookie: String)
+data class IntervalsConnectionTestRequest(val apiKey: String, val athleteId: String)
