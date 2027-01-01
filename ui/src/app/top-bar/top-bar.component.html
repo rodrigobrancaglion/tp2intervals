@@ -31,7 +31,7 @@
                      [style.background-size]="'cover'"
                      [style.background-position]="'center'">
                   <span *ngIf="!(button.icon && button.icon.startsWith('assets/'))">
-                    {{ button.id === 'training-peaks' ? 'TP' : button.id === 'trainer-road' ? 'TR' : button.id === 'rouvy' ? 'R' : button.id === 'myfitnesspal' ? 'MF' : 'C' }}
+                    {{ button.id === 'training-peaks' ? 'TP' : button.id === 'trainer-road' ? 'TR' : button.id === 'rouvy' ? 'R' : button.id === 'strava' ? 'S' : button.id === 'myfitnesspal' ? 'MF' : 'C' }}
                   </span>
                   <!-- Connection Dot Indicator -->
                   <span class="status-dot" [ngClass]="{'connected': connectedPlatforms[button.id], 'disconnected': !connectedPlatforms[button.id]}"></span>
@@ -91,7 +91,7 @@
     <!-- Sleek Top Header -->
     <header class="app-header">
       <div class="header-left">
-        <span class="platform-title">{{ router.url === '/home' ? 'Unified Training Library' : router.url === '/training-peaks' ? 'TrainingPeaks Integration' : router.url === '/rouvy' ? 'Rouvy Integration' : router.url === '/trainer-road' ? 'TrainerRoad Integration' : router.url === '/myfitnesspal' ? 'MyFitnessPal Integration' : router.url === '/config' ? 'System Configuration' : router.url === '/user' ? 'User Settings' : 'TP2Intervals' }}</span>
+        <span class="platform-title">{{ router.url === '/home' ? 'Unified Training Library' : router.url === '/training-peaks' ? 'TrainingPeaks Integration' : router.url === '/rouvy' ? 'Rouvy Integration' : router.url === '/strava' ? 'Strava Integration' : router.url === '/trainer-road' ? 'TrainerRoad Integration' : router.url === '/myfitnesspal' ? 'MyFitnessPal Integration' : router.url === '/config' ? 'System Configuration' : router.url === '/user' ? 'User Settings' : 'TP2Intervals' }}</span>
       </div>
 
       <div class="header-right">

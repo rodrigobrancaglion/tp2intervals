@@ -63,8 +63,9 @@ class RouvyActivityRepository(
         return numericPart?.toLongOrNull() ?: rouvyId.hashCode().toLong().let { if (it < 0) -it else it }
     }
 
-    override fun saveActivities(activities: List<Activity>, types: List<BaseType>) {
+    override fun saveActivities(activities: List<Activity>, types: List<BaseType>): Int {
         // Rouvy is read-only in this application
         logger.infoL3In("Rouvy saveActivities called but not implemented (read-only source)")
+        return 0
     }
 }

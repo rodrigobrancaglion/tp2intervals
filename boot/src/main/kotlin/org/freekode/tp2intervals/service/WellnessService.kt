@@ -15,8 +15,12 @@ class WellnessService(
 
     @LogService
     fun copyWellnessC2C(request: CopyC2CRequest): CopyWellnessResponse {
+        val targetPlatforms = request.allTargetPlatforms()
+        if (targetPlatforms.isEmpty()) {
+            throw IllegalArgumentException("At least one target platform must be specified")
+        }
+
         val sourceRepository = repositoryMap[request.sourcePlatform]!!
-        val targetRepository = repositoryMap[request.targetPlatform]!!
 
         val allToSync = sourceRepository.getFromCalendar(request.startDate, request.endDate)
             .map { it.filterWellness(request.types) }
@@ -27,7 +31,10 @@ class WellnessService(
             request.endDate,
             ExternalData.empty()
         )
-        targetRepository.saveToCalendar(allToSync, request.startDate, request.endDate)
+        for (targetPlatform in targetPlatforms) {
+            val targetRepository = repositoryMap[targetPlatform]!!
+            targetRepository.saveToCalendar(allToSync, request.startDate, request.endDate)
+        }
         return response
     }
 

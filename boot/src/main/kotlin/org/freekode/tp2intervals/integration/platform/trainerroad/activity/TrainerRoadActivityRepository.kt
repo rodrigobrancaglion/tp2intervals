@@ -16,7 +16,7 @@ class TrainerRoadActivityRepository(
 ) : IActivityRepository {
     override fun platform() = Platform.TRAINER_ROAD
 
-    override fun saveActivities(activities: List<Activity>, types: List<BaseType>) {
+    override fun saveActivities(activities: List<Activity>, types: List<BaseType>): Int {
         TODO("Not yet implemented")
     }
 

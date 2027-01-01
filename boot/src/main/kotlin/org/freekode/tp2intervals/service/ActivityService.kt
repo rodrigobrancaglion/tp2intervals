@@ -23,19 +23,27 @@ class ActivityService(
         }
 
         val sourceActivityRepository = getRepository(request.sourcePlatform)
-        val sourceActivities = sourceActivityRepository.getActivities(request.startDate, request.endDate)
+        val sourceActivities = if (request.sportTypes.isNotEmpty()) {
+            sourceActivityRepository.getActivities(request.startDate, request.endDate, request.sportTypes)
+        } else {
+            sourceActivityRepository.getActivities(request.startDate, request.endDate)
+        }
         val activitiesToSave = sourceActivities.mapNotNull { it.filterActivity(request.types) }
 
+        val savedByPlatform = linkedMapOf<String, Int>()
         for (targetPlatform in targetPlatforms) {
             try {
                 val targetActivityRepository = getRepository(targetPlatform)
-                targetActivityRepository.saveActivities(activitiesToSave, request.types)
+                val savedCount = targetActivityRepository.saveActivities(activitiesToSave, request.types)
+                savedByPlatform[targetPlatform.name] = savedCount
             } catch (e: Exception) {
                 logger.errorL2In("Error saving activities to ${targetPlatform.title}: ${e.message}", e)
+                savedByPlatform[targetPlatform.name] = 0
             }
         }
 
-        return CopyActivitiesResponse(activitiesToSave.size, sourceActivities.size, request.startDate, request.endDate)
+        val copiedCount = savedByPlatform.values.maxOrNull() ?: 0
+        return CopyActivitiesResponse(copiedCount, sourceActivities.size, request.startDate, request.endDate, savedByPlatform)
     }
 
     private fun getRepository(platform: Platform): IActivityRepository {

@@ -198,7 +198,13 @@ export class RouvyCopyActivitiesToCalendarComponent implements OnInit {
       finalize(() => this.inProgress = false)
     ).subscribe({
       next: (response) => {
-        const destTitles = selectedDestinations.map(d => Platform.getTitle(d) || d).join(', ');
+        const savedByPlatform = response.savedByPlatform || {};
+        const destTitles = selectedDestinations.map(d => {
+          const title = Platform.getTitle(d) || d;
+          return selectedDestinations.length > 1 && savedByPlatform[d] !== undefined
+            ? `${title} (${savedByPlatform[d]})`
+            : title;
+        }).join(', ');
         this.notificationService.success(
           `Planned: ${response.filteredOut}<br> Saved: ${response.copied}<br> Destinations: ${destTitles}<br> From ${response.startDate} to ${response.endDate}`
         );

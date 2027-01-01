@@ -1,0 +1,73 @@
+export interface StravaSportOption {
+  title: string;
+  value: string;
+}
+
+export class StravaSportTypes {
+  static readonly sportTypes: StravaSportOption[] = [
+    { title: 'Ride', value: 'Ride' },
+    { title: 'MTB', value: 'MountainBikeRide' },
+    { title: 'Gravel Ride', value: 'GravelRide' },
+    { title: 'Track Cycling', value: 'TrackCycling' },
+    { title: 'Run', value: 'Run' },
+    { title: 'Trail Run', value: 'TrailRun' },
+    { title: 'Swim', value: 'Swim' },
+    { title: 'Virtual Ride', value: 'VirtualRide' },
+    { title: 'Virtual Run', value: 'VirtualRun' },
+    { title: 'Weight Training', value: 'WeightTraining' },
+    { title: 'Hike', value: 'Hike' },
+    { title: 'Walk', value: 'Walk' },
+    { title: 'Alpine Ski', value: 'AlpineSki' },
+    { title: 'Badminton', value: 'Badminton' },
+    { title: 'Backcountry Ski', value: 'BackcountrySki' },
+    { title: 'Canoeing', value: 'Canoeing' },
+    { title: 'Crossfit', value: 'Crossfit' },
+    { title: 'Cyclocross', value: 'Cyclocross' },
+    { title: 'E-Bike Ride', value: 'EBikeRide' },
+    { title: 'E-MTB Ride', value: 'EMountainBikeRide' },
+    { title: 'Elliptical', value: 'Elliptical' },
+    { title: 'Golf', value: 'Golf' },
+    { title: 'Handcycle', value: 'Handcycle' },
+    { title: 'HIIT', value: 'HighIntensityIntervalTraining' },
+    { title: 'Hockey', value: 'Hockey' },
+    { title: 'Ice Skate', value: 'IceSkate' },
+    { title: 'Inline Skate', value: 'InlineSkate' },
+    { title: 'Kayaking', value: 'Kayaking' },
+    { title: 'Kitesurf', value: 'Kitesurf' },
+    { title: 'Nordic Ski', value: 'NordicSki' },
+    { title: 'Virtual Ski', value: 'VirtualSki' },
+    { title: 'Open Water Swim', value: 'OpenWaterSwim' },
+    { title: 'Pilates', value: 'Pilates' },
+    { title: 'Padel', value: 'Padel' },
+    { title: 'Pickleball', value: 'Pickleball' },
+    { title: 'Racquetball', value: 'Racquetball' },
+    { title: 'Rock Climbing', value: 'RockClimbing' },
+    { title: 'Roller Ski', value: 'RollerSki' },
+    { title: 'Rowing', value: 'Rowing' },
+    { title: 'Virtual Rowing', value: 'VirtualRow' },
+    { title: 'Rugby', value: 'Rugby' },
+    { title: 'Sail', value: 'Sail' },
+    { title: 'Skateboard', value: 'Skateboard' },
+    { title: 'Snowboard', value: 'Snowboard' },
+    { title: 'Snowshoe', value: 'Snowshoe' },
+    { title: 'Soccer', value: 'Soccer' },
+    { title: 'Squash', value: 'Squash' },
+    { title: 'Stair-Stepper', value: 'StairStepper' },
+    { title: 'Stand Up Paddling', value: 'StandUpPaddling' },
+    { title: 'Surfing', value: 'Surfing' },
+    { title: 'Table Tennis', value: 'TableTennis' },
+    { title: 'Tennis', value: 'Tennis' },
+    { title: 'Transition', value: 'Transition' },
+    { title: 'Velomobile', value: 'Velomobile' },
+    { title: 'Water Sport', value: 'WaterSport' },
+    { title: 'Wheelchair', value: 'Wheelchair' },
+    { title: 'Windsurf', value: 'Windsurf' },
+    { title: 'Workout', value: 'Workout' },
+    { title: 'Yoga', value: 'Yoga' },
+    { title: 'Other', value: 'Other' },
+  ];
+
+  static getTitle(value: string): string {
+    return this.sportTypes.find(sport => sport.value === value)?.title || value;
+  }
+}

@@ -57,6 +57,9 @@ class ActivityServiceTest {
         )
 
         `when`(rouvyRepo.getActivities(startDate, endDate)).thenReturn(listOf(testActivity))
+        `when`(tpRepo.saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY))).thenReturn(1)
+        `when`(stravaRepo.saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY))).thenReturn(1)
+        `when`(icuRepo.saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY))).thenReturn(1)
 
         val request = CopyC2CRequest(
             startDate = startDate,
@@ -98,6 +101,7 @@ class ActivityServiceTest {
         )
 
         `when`(rouvyRepo.getActivities(startDate, endDate)).thenReturn(listOf(testActivity))
+        `when`(stravaRepo.saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY))).thenReturn(1)
 
         val request = CopyC2CRequest(
             startDate = startDate,
@@ -130,5 +134,120 @@ class ActivityServiceTest {
         assertThrows(IllegalArgumentException::class.java) {
             activityService.syncActivities(request)
         }
+    }
+
+    @Test
+    fun `should pass sportTypes filter when syncing from Strava`() {
+        val testActivity = Activity(
+            workoutId = 555L,
+            startedAt = LocalDateTime.now(),
+            type = null,
+            title = "Strava Gravel",
+            description = "Desc",
+            resource = null,
+            fileName = null,
+            rpe = null,
+            feel = null,
+            sourcePlatform = Platform.STRAVA,
+            externalId = "strava_555",
+            sportType = "GravelRide",
+        )
+        val sportTypes = listOf("GravelRide", "Run")
+
+        `when`(stravaRepo.getActivities(startDate, endDate, sportTypes)).thenReturn(listOf(testActivity))
+        `when`(icuRepo.saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY))).thenReturn(1)
+
+        val request = CopyC2CRequest(
+            startDate = startDate,
+            endDate = endDate,
+            types = listOf(ActivityType.ACTIVITY),
+            skipSynced = false,
+            sourcePlatform = Platform.STRAVA,
+            targetPlatform = Platform.INTERVALS,
+            sportTypes = sportTypes,
+        )
+
+        val response = activityService.syncActivities(request)
+
+        assertEquals(1, response.copied)
+        verify(stravaRepo, times(1)).getActivities(startDate, endDate, sportTypes)
+        verify(icuRepo, times(1)).saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY))
+    }
+
+    @Test
+    fun `should sync activities from Strava to TrainingPeaks with sportTypes filter`() {
+        val testActivity = Activity(
+            workoutId = 556L,
+            startedAt = LocalDateTime.now(),
+            type = null,
+            title = "Strava Ride",
+            description = "Desc",
+            resource = "mockFitBase64",
+            fileName = "556.fit",
+            rpe = 6,
+            feel = null,
+            sourcePlatform = Platform.STRAVA,
+            externalId = "strava_556",
+            sportType = "Ride",
+        )
+        val sportTypes = listOf("Ride")
+
+        `when`(stravaRepo.getActivities(startDate, endDate, sportTypes)).thenReturn(listOf(testActivity))
+        `when`(tpRepo.saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY, ActivityType.RPE))).thenReturn(1)
+
+        val request = CopyC2CRequest(
+            startDate = startDate,
+            endDate = endDate,
+            types = listOf(ActivityType.ACTIVITY, ActivityType.RPE),
+            skipSynced = false,
+            sourcePlatform = Platform.STRAVA,
+            targetPlatform = Platform.TRAINING_PEAKS,
+            sportTypes = sportTypes,
+        )
+
+        val response = activityService.syncActivities(request)
+
+        assertEquals(1, response.copied)
+        verify(stravaRepo, times(1)).getActivities(startDate, endDate, sportTypes)
+        verify(tpRepo, times(1)).saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY, ActivityType.RPE))
+        verify(icuRepo, never()).saveActivities(anyList(), anyList())
+    }
+
+    @Test
+    fun `should report zero copied when target repository skips duplicate activity`() {
+        val testActivity = Activity(
+            workoutId = 557L,
+            startedAt = LocalDateTime.now(),
+            type = null,
+            title = "Leg+ Day",
+            description = null,
+            resource = null,
+            fileName = null,
+            rpe = null,
+            feel = null,
+            sourcePlatform = Platform.STRAVA,
+            externalId = "strava_557",
+            sportType = "WeightTraining",
+        )
+        val sportTypes = listOf("WeightTraining")
+
+        `when`(stravaRepo.getActivities(startDate, endDate, sportTypes)).thenReturn(listOf(testActivity))
+        `when`(tpRepo.saveActivities(listOf(testActivity), listOf(ActivityType.ACTIVITY))).thenReturn(0)
+
+        val request = CopyC2CRequest(
+            startDate = startDate,
+            endDate = endDate,
+            types = listOf(ActivityType.ACTIVITY),
+            skipSynced = false,
+            sourcePlatform = Platform.STRAVA,
+            targetPlatforms = listOf(Platform.TRAINING_PEAKS),
+            sportTypes = sportTypes,
+        )
+
+        val response = activityService.syncActivities(request)
+
+        assertEquals(1, response.filteredOut)
+        assertEquals(0, response.copied)
+        assertEquals(mapOf("TRAINING_PEAKS" to 0), response.savedByPlatform)
     }
 }

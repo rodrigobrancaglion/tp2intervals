@@ -187,7 +187,12 @@
   <div class="precision-card" [ngClass]="formGroup.get(['strava.refresh-token'])?.value ? 'success' : 'danger'">
     <div class="card-header">
       <h3 class="card-title">
-        <span class="platform-logo-mini wahoo" style="background-color: #7B341E; color: #FEEBC8;">S</span>
+        <span class="platform-logo-mini strava"
+              [style.background-image]="'url(assets/platforms/strava.svg)'"
+              [style.background-size]="'cover'"
+              [style.background-position]="'center'">
+          <span style="display: none;">S</span>
+        </span>
         Strava (Legacy Setup)
       </h3>
       <span class="status-badge" [ngClass]="formGroup.get(['strava.refresh-token'])?.value ? 'connected' : 'disconnected'">

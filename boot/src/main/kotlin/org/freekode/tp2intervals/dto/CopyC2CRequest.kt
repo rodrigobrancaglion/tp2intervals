@@ -11,7 +11,8 @@ data class CopyC2CRequest(
     val skipSynced: Boolean,
     val sourcePlatform: Platform,
     val targetPlatform: Platform? = null,
-    val targetPlatforms: List<Platform> = emptyList()
+    val targetPlatforms: List<Platform> = emptyList(),
+    val sportTypes: List<String> = emptyList(),
 ) {
     fun allTargetPlatforms(): List<Platform> {
         return if (targetPlatforms.isNotEmpty()) {

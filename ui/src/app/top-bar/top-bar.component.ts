@@ -56,6 +56,7 @@ export class TopBarComponent implements OnInit {
     {name: 'Home', url: '/home', icon: 'bi bi-house-door', id: 'home'},
     {name: 'TrainingPeaks', url: '/training-peaks', icon: 'assets/platforms/tp.jpg', id: 'training-peaks'},
     {name: 'Rouvy', url: '/rouvy', icon: 'assets/platforms/rouvy.jpg', id: 'rouvy'},
+    {name: 'Strava', url: '/strava', icon: 'assets/platforms/strava.svg', id: 'strava'},
     {name: 'TrainerRoad', url: '/trainer-road', icon: 'assets/platforms/tr.jpg', id: 'trainer-road'},
     {name: 'MyFitnessPal', url: '/myfitnesspal', icon: 'assets/platforms/mfp.jpg', id: 'myfitnesspal'},
     {

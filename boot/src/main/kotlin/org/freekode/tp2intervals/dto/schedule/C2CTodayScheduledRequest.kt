@@ -9,7 +9,8 @@ data class C2CTodayScheduledRequest(
     val skipSynced: Boolean,
     val sourcePlatform: Platform,
     val targetPlatform: Platform? = null,
-    val targetPlatforms: List<Platform> = emptyList()
+    val targetPlatforms: List<Platform> = emptyList(),
+    val sportTypes: List<String> = emptyList(),
 ) : Schedulable {
     fun forToday() = CopyC2CRequest(
         LocalDate.now(),
@@ -18,7 +19,8 @@ data class C2CTodayScheduledRequest(
         skipSynced,
         sourcePlatform,
         targetPlatform,
-        if (targetPlatforms.isNotEmpty()) targetPlatforms else listOfNotNull(targetPlatform)
+        if (targetPlatforms.isNotEmpty()) targetPlatforms else listOfNotNull(targetPlatform),
+        sportTypes,
     )
 
     inline fun <reified T : Enum<T>> hasType(): Boolean {

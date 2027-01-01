@@ -20,7 +20,7 @@ This project integrates third-party workout data with [Intervals.icu](https://in
     - **Main class:** `org.freekode.tp2intervals.Application`
     - **Active profiles:** `dev`
     - **JDK:** Java 21
-  - **API available at:** `http://localhost:8080`
+  - **API available at:** `http://localhost:8081`
 
 ### 2. Frontend (Angular)
 
@@ -51,7 +51,7 @@ Best for containerized development with hot-reloading for the frontend.
 ```bash
 docker-compose up --build
 ```
-- **Backend:** `http://localhost:8080`
+- **Backend:** `http://localhost:8080` (Docker maps the app's internal port to the development port)
 - **Frontend:** `http://localhost:4200` (with live-reload)
 - **Containers:** `tp2intervals-backend` and `tp2intervals-frontend`
 
@@ -71,13 +71,16 @@ docker run -d --name tp2intervals-app -p 8080:8080 tp2intervals
 
 ## 🖥 Desktop App (Electron)
 
-To build and package the native desktop application (macOS):
+To build the desktop package for the current host system and CPU architecture, run the script from a Bash-compatible shell. It supports macOS Intel and Apple Silicon, Linux x64, and Windows x64.
 
 ```bash
-./createApp.sh
+./create-app.sh
 ```
-- **Executable path:** `electron/dist/mac-arm64/tp2intervals.app`
-- *The script also automatically copies the app to `/Applications/tp2intervals.app`.*
+- macOS output: `electron/dist/mac-{x64|arm64}/tp2intervals.app`
+- Linux output: `electron/dist/linux-unpacked`
+- Windows output: `electron/dist/win-unpacked`
+
+For a local unsigned macOS test package, use `TP2_SKIP_CODE_SIGNING=1 ./create-app.sh`. Linux arm64 is unavailable until a matching JRE is added to `jdktool/jdks.csv`.
 
 ---
 
@@ -85,3 +88,11 @@ To build and package the native desktop application (macOS):
 
 Deployment is automated via GitHub Actions on push to the `main` branch.
 - GitHub Actions builds the unified image via `Dockerfile` and deploys a single container service to Google Cloud Run.
+
+## 🐳 GHCR and VPS Deployment
+
+On pushes to `main`, GitHub Actions builds a Linux ARM64 image, publishes it to GitHub Container Registry, then updates the VPS over SSH. The `vps` GitHub environment must contain `VPS_HOST`, `VPS_USER`, `VPS_PORT`, `VPS_HOST_KEY`, and `VPS_SSH_KEY` secrets.
+
+The VPS deployment uses `/home/ubuntu/tp2intervals` and keeps SQLite data in its `data/` directory. On first deployment, the script copies the existing database from `/var/www/tp2intervals/backend/tp2intervals.sqlite` when present. The old static installation remains in place while the container starts and is checked. Nginx is updated only after the container is healthy.
+
+For a local ARM64 image test, run `docker buildx build --platform linux/arm64 --load -t tp2intervals:test .`.

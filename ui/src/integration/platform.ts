@@ -38,6 +38,12 @@ export class Platform {
   static DIRECTION_ROUVY_TP = {
     sourcePlatform: this.ROUVY.key, targetPlatform: this.TRAINING_PEAKS.key
   }
+  static DIRECTION_STRAVA_INT = {
+    sourcePlatform: this.STRAVA.key, targetPlatform: this.INTERVALS.key
+  }
+  static DIRECTION_STRAVA_TP = {
+    sourcePlatform: this.STRAVA.key, targetPlatform: this.TRAINING_PEAKS.key
+  }
 
   static getTitle(key) {
     return this.platforms.find(platform => platform.key === key)?.title

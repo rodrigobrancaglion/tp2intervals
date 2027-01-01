@@ -7,4 +7,5 @@ data class CopyActivitiesResponse(
     val filteredOut: Int,
     val startDate: LocalDate,
     val endDate: LocalDate,
+    val savedByPlatform: Map<String, Int> = emptyMap(),
 )

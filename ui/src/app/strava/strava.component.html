@@ -1,0 +1,23 @@
+<div *ngIf="!platformInfo">
+  <mat-progress-bar mode="query"></mat-progress-bar>
+</div>
+
+<div *ngIf="platformInfo?.isValid === false">
+  Strava is not configured. Please set your Client ID, Client Secret, and Refresh Token in the Configuration page.
+</div>
+
+<div *ngIf="platformInfo?.isValid">
+  <section>
+    <mat-accordion multi>
+      <mat-expansion-panel expanded>
+        <mat-expansion-panel-header>
+          <mat-panel-title>Sync Activities</mat-panel-title>
+          <mat-panel-description>
+            Copy your Strava activities (title, description, HR, power, GPS) to Intervals.icu or TrainingPeaks
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <strava-copy-activities-to-calendar [currentPlatform]="menuPlatform"></strava-copy-activities-to-calendar>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </section>
+</div>

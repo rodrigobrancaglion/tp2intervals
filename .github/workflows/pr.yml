@@ -1,7 +1,8 @@
 name: Build PR
 
 on:
-#  pull_request:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -12,14 +13,6 @@ jobs:
   jar:
     uses: ./.github/workflows/workflow-jar.yml
     secrets: inherit
-    with:
-      jar-name: tp2intervals
-      jar-artifact-name: tp2intervals-jar
-
-  docker-image:
-    needs:
-      - jar
-    uses: ./.github/workflows/workflow-docker-image.yml
     with:
       jar-name: tp2intervals
       jar-artifact-name: tp2intervals-jar

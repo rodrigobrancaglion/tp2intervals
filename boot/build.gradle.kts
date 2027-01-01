@@ -6,6 +6,7 @@ plugins {
     id("org.openapi.generator") version "7.2.0"
     kotlin("jvm") version "1.9.22"
     kotlin("plugin.spring") version "1.9.22"
+    kotlin("kapt") version "1.9.22"
 }
 
 group = "org.freekode"
@@ -44,7 +45,7 @@ dependencies {
     implementation("org.liquibase:liquibase-core")
 
     implementation("org.mapstruct:mapstruct:${mapstructVersion}")
-    annotationProcessor("org.mapstruct:mapstruct-processor:${mapstructVersion}")
+    kapt("org.mapstruct:mapstruct-processor:${mapstructVersion}")
 
     implementation(group = "org.ehcache", name = "ehcache", classifier = "jakarta")
     implementation("org.jsoup:jsoup:1.18.3")
@@ -59,6 +60,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-engine")
 //    testImplementation("org.wiremock:wiremock-standalone:3.5.2")
     testImplementation("org.wiremock.integrations:wiremock-spring-boot:3.10.0")
+    testImplementation(kotlin("test"))
 }
 
 springBoot {

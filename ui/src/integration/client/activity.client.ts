@@ -11,15 +11,23 @@ export class ActivityClient {
   constructor(private httpClient: HttpClient) {
   }
 
-  copyCalendarToCalendar(startDate, endDate, types, platformDirection): Observable<any> {
+  copyCalendarToCalendar(startDate, endDate, types, platformDirection, sportTypes?: string[]): Observable<any> {
+    const body: any = {startDate, endDate, types, ...platformDirection};
+    if (sportTypes && sportTypes.length > 0) {
+      body.sportTypes = sportTypes;
+    }
     return this.httpClient
-      .post(`/api/activity/copy-calendar-to-calendar`, {startDate, endDate, types, ...platformDirection})
+      .post(`/api/activity/copy-calendar-to-calendar`, body)
   }
 
-  scheduleCopyCalendarToCalendar(startDate, endDate, types, platformDirection, currentPlatform): Observable<any> {
+  scheduleCopyCalendarToCalendar(startDate, endDate, types, platformDirection, currentPlatform, sportTypes?: string[]): Observable<any> {
+    const body: any = {startDate, endDate, types, ...platformDirection};
+    if (sportTypes && sportTypes.length > 0) {
+      body.sportTypes = sportTypes;
+    }
     return this.httpClient
       .post(`/api/activity/copy-calendar-to-calendar/schedule`,
-        {startDate, endDate, types, ...platformDirection},
+        body,
         {params: {platform: currentPlatform}}
       )
   }

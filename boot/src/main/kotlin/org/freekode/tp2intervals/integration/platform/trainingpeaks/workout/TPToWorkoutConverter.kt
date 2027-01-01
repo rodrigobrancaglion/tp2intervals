@@ -61,8 +61,9 @@ class TPToWorkoutConverter(
         val description = tpWorkout.description.orEmpty()
         //description += tpWorkout.coachComments?.let { "\n- - - -\n$it" }.orEmpty()
 
-        val capitalizedTitle = if (tpWorkout.title.isNullOrBlank()) "Workout"
-        else tpWorkout.title.replaceFirstChar {
+        val rawTitle = tpWorkout.title
+        val capitalizedTitle = if (rawTitle.isNullOrBlank()) "Workout"
+        else rawTitle.replaceFirstChar {
             if (it.isLowerCase()) it.titlecase() else it.toString()
         }
 

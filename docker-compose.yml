@@ -5,10 +5,14 @@ services:
       dockerfile: Dockerfile
     container_name: tp2intervals-backend
     restart: unless-stopped
+    environment:
+      PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:sqlite:/app/data/tp2intervals.sqlite
+      LOGGING_FILE_NAME: /app/data/tp2intervals.log
     volumes:
-      - ./tp2intervals.sqlite:/app/tp2intervals.sqlite
+      - ./data:/app/data
     ports:
-      - '8080:8080'
+      - '127.0.0.1:8080:8080'
 
   frontend:
     image: node:20-alpine

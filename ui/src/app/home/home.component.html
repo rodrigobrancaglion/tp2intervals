@@ -25,10 +25,10 @@
             <!-- Pure CSS Platform Badge -->
             <div class="platform-logo-mini"
                  [ngClass]="platform.id"
-                 [style.background-image]="platform.id === 'training-peaks' ? 'url(assets/platforms/tp.jpg)' : 'none'"
+                 [style.background-image]="platform.id === 'training-peaks' ? 'url(assets/platforms/tp.jpg)' : platform.id === 'strava' ? 'url(assets/platforms/strava.svg)' : 'none'"
                  [style.background-size]="'cover'"
                  [style.background-position]="'center'">
-              <span *ngIf="platform.id !== 'training-peaks'">
+              <span *ngIf="platform.id !== 'training-peaks' && platform.id !== 'strava'">
                 {{ platform.id === 'trainer-road' ? 'TR' : platform.id === 'rouvy' ? 'R' : platform.id === 'myfitnesspal' ? 'MF' : platform.id === 'wahoo' ? 'W' : 'ICU' }}
               </span>
             </div>

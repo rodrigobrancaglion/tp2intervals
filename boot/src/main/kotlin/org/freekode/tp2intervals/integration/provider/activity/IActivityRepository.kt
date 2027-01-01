@@ -10,5 +10,8 @@ interface IActivityRepository {
 
     fun getActivities(startDate: LocalDate, endDate: LocalDate): List<Activity>
 
-    fun saveActivities(activities: List<Activity>, types: List<BaseType>)
+    fun getActivities(startDate: LocalDate, endDate: LocalDate, sportTypes: List<String>): List<Activity> =
+        getActivities(startDate, endDate)
+
+    fun saveActivities(activities: List<Activity>, types: List<BaseType>): Int
 }

@@ -1,39 +1,45 @@
-# --- ETAPA 1: Build do Frontend (Angular) ---
+# Build the Angular frontend.
 FROM node:20-alpine AS frontend-builder
 WORKDIR /app
 COPY ui/package*.json ./
-RUN npm install
+RUN npm ci
 COPY ui/ .
-RUN npm run build -- --configuration production
+RUN npm run build -- --configuration production --base-href=/
 
-# --- ETAPA 2: Build do Backend (Java) ---
+# Build Spring Boot and keep only the Playwright driver needed by this image.
 FROM amazoncorretto:21-alpine AS builder
 WORKDIR /build-app
-ARG JAR_PATH
+ARG TARGETARCH
 COPY . .
 
-# Move o Angular para dentro do Java antes do build
-COPY --from=frontend-builder /app/dist/ui/browser/ boot/src/main/resources/static/
+COPY --from=frontend-builder /app/dist/ui/browser/ /build-app/boot/src/main/resources/static/
 
-RUN if [ -z "$JAR_PATH" ]; then \
-        apk add --no-cache findutils dos2unix && \
-        cd boot && \
-        dos2unix gradlew && chmod +x gradlew && \
-        ./gradlew :bootJar --no-daemon && \
-        find build/libs/ -name "*.jar" ! -name "*-plain.jar" -exec cp {} /app.jar \; ; \
-    else \
-        cp "$JAR_PATH" /app.jar; \
-    fi
+RUN apk add --no-cache dos2unix python3 \
+    && dos2unix boot/gradlew \
+    && chmod +x boot/gradlew \
+    && cd boot \
+    && ./gradlew clean :bootJar --no-daemon \
+    && cd /build-app \
+    && PLAYWRIGHT_ARCH="$TARGETARCH" \
+    && if [ "$PLAYWRIGHT_ARCH" = "amd64" ]; then PLAYWRIGHT_ARCH=x64; fi \
+    && python3 jdktool/trim_playwright_driver.py \
+         --os linux \
+         --arch "$PLAYWRIGHT_ARCH" \
+         --input boot/build/libs/tp2intervals.jar \
+         --output /app.jar
 
-# --- ETAPA 3: Imagem Final ---
+# Runtime image.
 FROM amazoncorretto:21-alpine
 WORKDIR /app
 
-RUN mkdir -p /app/data
+RUN addgroup -g 1000 app \
+    && adduser -D -u 1000 -G app app \
+    && mkdir -p /app/data \
+    && chown -R app:app /app
 
-COPY --from=builder /app.jar app.jar
+COPY --from=builder --chown=app:app /app.jar app.jar
 
-COPY tp2intervals.sqlite /app/data/tp2intervals.sqlite
-
+USER app
+ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "java -jar app.jar --server.port=${PORT:-8080} --spring.datasource.url=jdbc:sqlite:/app/data/tp2intervals.sqlite"]
+ENTRYPOINT ["sh", "-c", "exec java -jar app.jar --server.port=${PORT:-8080} --spring.datasource.url=${SPRING_DATASOURCE_URL:-jdbc:sqlite:/app/data/tp2intervals.sqlite}"]

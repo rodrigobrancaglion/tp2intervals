@@ -62,6 +62,7 @@ jobs:
           npm install -g wait-on
           
           java -jar boot/build/libs/tp2intervals.jar \
+            --server.port=8080 \
             --app.default-config.intervals.api-key=${{ secrets.INTERVALS_API_KEY }} \
             --app.default-config.intervals.athlete-id=${{ secrets.INTERVALS_ATHLETE_ID }} \
             --app.default-config.training-peaks.auth-cookie=${{ secrets.TRAINING_PEAKS_AUTH_COOKIE }} \

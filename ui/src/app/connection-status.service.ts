@@ -27,6 +27,7 @@ export class ConnectionStatusService {
           'trainer-road': isIcuConfigured && !!configData['trainer-road.auth-cookie'],
           'myfitnesspal': isIcuConfigured && (!!configData['mfp.session-cookie'] || !!configData['mfp.user-id']),
           'rouvy': isIcuConfigured && !!configData['rouvy.email'],
+          'strava': isIcuConfigured && !!configData['strava.client-id'] && !!configData['strava.client-secret'] && !!configData['strava.refresh-token'],
           'wahoo': isIcuConfigured && !!configData['wahoo.refresh-token']
         };
         this.connectedPlatformsSubject.next(connectedPlatforms);

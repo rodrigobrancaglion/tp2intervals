@@ -24,6 +24,7 @@ export class HomeComponent implements OnInit {
     },
     { id: 'wahoo', name: 'Wahoo Fitness', desc: 'Sync power zones directly with your Wahoo cloud.', url: '/training-peaks' },
     { id: 'rouvy', name: 'Rouvy', desc: 'Beta: Import and synchronize indoor cycling activities.', url: '/rouvy' },
+    { id: 'strava', name: 'Strava', desc: 'Import and synchronize activities from Strava to Intervals.icu and TrainingPeaks.', url: '/strava' },
     { id: 'trainer-road', name: 'TrainerRoad', desc: 'Export plans and libraries directly to your Intervals calendar.', url: '/trainer-road' },
     { id: 'myfitnesspal', name: 'MyFitnessPal', desc: 'Sync nutritional wellness metrics and weight logs.', url: '/myfitnesspal' }
   ];
