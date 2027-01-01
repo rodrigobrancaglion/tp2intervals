@@ -3,7 +3,6 @@ describe('Smoke tests', {
 }, () => {
   beforeEach(() => {
     cy.visit('/')
-    cy.get('button[aria-label="Menu"]').click()
   })
 
   describe('Home Page', () => {
