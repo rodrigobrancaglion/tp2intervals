@@ -43,7 +43,7 @@ jobs:
           npm run build --prefix ui
 
       - name: Copy UI
-        run: cp -r ui/dist/ui/browser boot/src/main/resources/static
+        run: cp -r ui/dist/ui/browser/. boot/src/main/resources/static/
 
       - name: Build boot
         env:
