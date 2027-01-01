@@ -93,6 +93,6 @@ Deployment is automated via GitHub Actions on push to the `main` branch.
 
 On pushes to `main`, GitHub Actions builds a Linux ARM64 image, publishes it to GitHub Container Registry, then updates the VPS over SSH. The `vps` GitHub environment must contain `VPS_HOST`, `VPS_USER`, `VPS_PORT`, `VPS_HOST_KEY`, and `VPS_SSH_KEY` secrets.
 
-The VPS deployment uses `/home/ubuntu/tp2intervals` and keeps SQLite data in its `data/` directory. On first deployment, the script copies the existing database from `/var/www/tp2intervals/backend/tp2intervals.sqlite` when present. The old static installation remains in place while the container starts and is checked. Nginx is updated only after the container is healthy.
+The VPS deployment uses `/home/ubuntu/tp2intervals` and keeps SQLite data in its `data/` directory. On first deployment, the script copies the existing database from `/var/www/tp2intervals/backend/tp2intervals.sqlite` when present. The container joins the existing `opengym_default` Docker network so the Cloudflare Tunnel can reach it as `tp2intervals:8080` at `https://tp2intervals.rodrigobrancaglion.dev`. The existing Nginx site and static installation remain untouched.
 
 For a local ARM64 image test, run `docker buildx build --platform linux/arm64 --load -t tp2intervals:test .`.

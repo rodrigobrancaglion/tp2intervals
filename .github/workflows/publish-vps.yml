@@ -101,7 +101,7 @@ jobs:
       - name: Transfer deployment files
         run: |
           set -euo pipefail
-          tar -czf - docker-compose.vps.yml scripts/vps/deploy.sh deploy/nginx/tp2intervals.conf \
+          tar -czf - docker-compose.vps.yml scripts/vps/deploy.sh \
             | ssh vps 'set -eu; mkdir -p "$HOME/tp2intervals/.deploy-incoming"; tar -xzf - -C "$HOME/tp2intervals/.deploy-incoming"'
 
       - name: Log in to GHCR on the VPS

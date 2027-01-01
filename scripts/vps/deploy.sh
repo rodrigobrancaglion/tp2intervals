@@ -11,8 +11,8 @@ if [[ ! "$image_prefix" =~ ^ghcr\.io/[a-z0-9][a-z0-9-]*/tp2intervals$ ]]; then
   echo "Invalid TP2 Intervals GHCR image prefix." >&2
   exit 1
 fi
-if [[ ! -f .deploy-incoming/docker-compose.vps.yml || ! -f .deploy-incoming/deploy/nginx/tp2intervals.conf ]]; then
-  echo "The incoming Compose or Nginx file is missing." >&2
+if [[ ! -f .deploy-incoming/docker-compose.vps.yml ]]; then
+  echo "The incoming Compose file is missing." >&2
   exit 1
 fi
 
@@ -34,7 +34,6 @@ previous_compose=no
 previous_tag="$(cat .deploy-image-tag 2>/dev/null || true)"
 rollback_image=""
 database_backup=""
-nginx_backup=""
 
 compose() { docker compose --project-directory "$PWD" -f "$1" "${@:2}"; }
 
@@ -80,30 +79,12 @@ rollback() {
     compose .deploy-incoming/docker-compose.vps.yml down || true
   fi
 
-  if [[ -n "$nginx_backup" && -f "$nginx_backup" ]]; then
-    sudo -n install -m 0644 "$nginx_backup" /etc/nginx/sites-available/default || true
-    sudo -n nginx -t && sudo -n systemctl reload nginx || true
-  fi
 }
 
 # Pull before changing the running service.
 compose .deploy-incoming/docker-compose.vps.yml pull
 cp .deploy-incoming/docker-compose.vps.yml docker-compose.vps.yml
 if ! compose docker-compose.vps.yml up -d --no-build --pull never --wait --wait-timeout 180; then
-  rollback
-  exit 1
-fi
-
-nginx_backup=".deploy-backups/nginx-default-$stamp.conf"
-if ! sudo -n cp -p /etc/nginx/sites-available/default "$nginx_backup"; then
-  rollback
-  exit 1
-fi
-if ! sudo -n install -m 0644 .deploy-incoming/deploy/nginx/tp2intervals.conf /etc/nginx/sites-available/default; then
-  rollback
-  exit 1
-fi
-if ! sudo -n nginx -t || ! sudo -n systemctl reload nginx; then
   rollback
   exit 1
 fi

@@ -13,9 +13,18 @@ services:
       - ./data:/app/data
     ports:
       - "127.0.0.1:8080:8080"
+    networks:
+      opengym:
+        aliases:
+          - tp2intervals
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 12
       start_period: 60s
+
+networks:
+  opengym:
+    external: true
+    name: opengym_default

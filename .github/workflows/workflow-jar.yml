@@ -59,7 +59,6 @@ jobs:
       - name: Cypress tests
         run: |
           npm ci --prefix cypress
-          npm install -g wait-on
           
           java -jar boot/build/libs/tp2intervals.jar \
             --server.port=8080 \
@@ -67,7 +66,6 @@ jobs:
             --app.default-config.intervals.athlete-id=${{ secrets.INTERVALS_ATHLETE_ID }} \
             --app.default-config.training-peaks.auth-cookie=${{ secrets.TRAINING_PEAKS_AUTH_COOKIE }} \
           & 
-          wait-on http://localhost:8080/actuator/health --timeout 120000
           npm test --prefix cypress
 
       - name: Upload Cypress Screenshots
