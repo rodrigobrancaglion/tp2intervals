@@ -2,7 +2,11 @@ describe('Smoke tests', {
   defaultCommandTimeout: 10000
 }, () => {
   beforeEach(() => {
-    cy.visit('/')
+    cy.visit('/login')
+    cy.get('#username').type('admin')
+    cy.get('#password').type('admin')
+    cy.get('button[type="submit"]').click()
+    cy.get('.app-sidebar').should('be.visible')
   })
 
   describe('Home Page', () => {
@@ -97,7 +101,7 @@ describe('Smoke tests', {
   describe('Configuration Page', () => {
     it('should display configuration page', () => {
 
-      cy.contains('a', /Configuration/i).click()
+      cy.contains('a', /System Configuration/i).click()
       cy.get('input[formControlName="intervals.api-key"]').should('exist')
       cy.get('input[formControlName="intervals.athlete-id"]').should('exist')
       cy.get('input[formControlName="training-peaks.auth-cookie"]').should('exist')
