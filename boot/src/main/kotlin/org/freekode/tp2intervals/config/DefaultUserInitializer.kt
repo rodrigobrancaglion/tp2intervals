@@ -16,7 +16,8 @@ class DefaultUserInitializer(
 
     @PostConstruct
     fun init() {
-        if (userRepository.findByUsername("admin") == null) {
+        val existingAdmin = userRepository.findByUsername("admin")
+        if (existingAdmin == null) {
             logger.infoL3In("Default user 'admin' not found. Creating it.")
             val admin = UserEntity(
                 username = "admin",
@@ -24,6 +25,17 @@ class DefaultUserInitializer(
                 email = "admin@tp2intervals.local"
             )
             userRepository.save(admin)
+        } else if (existingAdmin.passwordHash == DEFAULT_ADMIN_PASSWORD_PLACEHOLDER) {
+            // The original Liquibase seed uses a placeholder BCrypt string that cannot
+            // authenticate. Replace only that untouched default so changed passwords stay intact.
+            logger.infoL3In("Replacing the invalid default admin password hash.")
+            existingAdmin.passwordHash = passwordEncoder.encode("admin")
+            userRepository.save(existingAdmin)
         }
+    }
+
+    private companion object {
+        const val DEFAULT_ADMIN_PASSWORD_PLACEHOLDER =
+            "\$2a\$10\$0z1b44GgB43s7W173T6w/ux2wM/8Fh1gY180z.tA01234567890ab"
     }
 }
