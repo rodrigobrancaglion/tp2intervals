@@ -2,7 +2,7 @@ describe('Smoke tests', {
   defaultCommandTimeout: 10000
 }, () => {
   beforeEach(() => {
-    cy.visit('/login')
+    cy.visit('/#/login')
     cy.get('#username').type('admin')
     cy.get('#password').type('admin')
     cy.get('button[type="submit"]').click()
